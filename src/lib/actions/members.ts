@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getViewerRole, requireProject } from "@/lib/session";
+import { featureLimit } from "@/lib/plan-limits";
 import { fail, ok, zodError, type ActionResult } from "@/lib/actions/result";
 
 const schema = z.object({ projectId: z.string().min(1), userId: z.string().min(1), allowed: z.boolean() });
@@ -20,6 +21,8 @@ export async function setProjectAccess(input: { projectId: string; userId: strin
   const { project } = await requireProject(projectId);
   if (project.isDemo) return fail("The demo project is visible to roles that see every project.");
   if (allowed) {
+    const notIncluded = await featureLimit("clientRoles");
+    if (notIncluded) return notIncluded;
     // Only people in the project's own workspace can be given access
     const user = await db.user.findFirst({ where: { id: userId, workspaceId: project.workspaceId }, select: { id: true } });
     if (!user) return fail("That user no longer exists.");

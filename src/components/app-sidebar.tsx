@@ -23,6 +23,7 @@ import {
   SparklesIcon,
   Settings2Icon,
   UsersIcon,
+  LockIcon,
 } from "lucide-react";
 import { signOut as authSignOut } from "next-auth/react";
 import { toast } from "sonner";
@@ -62,9 +63,12 @@ type ProjectLink = { id: string; name: string; domain: string; isDemo: boolean }
 export function AppSidebar({
   projects,
   user,
+  merchantLocked = false,
 }: {
   projects: ProjectLink[];
   user: { name: string; email: string; image?: string | null };
+  /** The workspace's plan doesn't include Merchant Center: its pages show how to upgrade */
+  merchantLocked?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -133,7 +137,22 @@ export function AppSidebar({
         {current ? (
           <>
             <GroupedNav title={current.domain} base={`/projects/${current.id}`} items={PROJECT_NAV} pathname={pathname} allowed={allowed} />
-            <GroupedNav title="Merchant Center" titleTourId="merchant" base={`/projects/${current.id}/shopping`} items={MERCHANT_NAV} pathname={pathname} allowed={allowed} />
+            <GroupedNav
+              title="Merchant Center"
+              titleExtra={
+                merchantLocked ? (
+                  <span className="ml-auto flex items-center gap-1 text-[10px] font-medium tracking-wide uppercase" title="Part of the Agency plan">
+                    <LockIcon className="size-3" />
+                    Agency
+                  </span>
+                ) : null
+              }
+              titleTourId="merchant"
+              base={`/projects/${current.id}/shopping`}
+              items={MERCHANT_NAV}
+              pathname={pathname}
+              allowed={allowed}
+            />
             {current && allowed("projects.edit") && (
               <SidebarGroup className="mt-auto pb-0">
                 <SidebarMenu>
@@ -322,6 +341,7 @@ const MERCHANT_NAV: NavEntry[] = [
 /** A sidebar section: single pages and folding groups of pages under one heading. */
 function GroupedNav({
   title,
+  titleExtra,
   titleTourId,
   base,
   items,
@@ -329,6 +349,7 @@ function GroupedNav({
   allowed,
 }: {
   title: string;
+  titleExtra?: React.ReactNode;
   titleTourId?: string;
   base: string;
   items: NavEntry[];
@@ -342,7 +363,10 @@ function GroupedNav({
   if (!shown.length) return null;
   return (
     <SidebarGroup>
-      <SidebarGroupLabel data-tour={titleTourId}>{title}</SidebarGroupLabel>
+      <SidebarGroupLabel data-tour={titleTourId}>
+        {title}
+        {titleExtra}
+      </SidebarGroupLabel>
       <SidebarMenu>
         {shown.map((item) => {
           if (!item.children) {

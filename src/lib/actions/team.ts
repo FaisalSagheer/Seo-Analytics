@@ -10,6 +10,7 @@ import { inviteEmail, mailConfigured, resetEmail, sendMail } from "@/lib/mail";
 import { issueResetLink } from "@/lib/password-reset";
 import { addUserSchema, inviteSchema, roleSchema, type AddUserInput, type InviteInput, type RoleInput } from "@/lib/validations";
 import { hashPassword } from "@/lib/password";
+import { featureLimit } from "@/lib/plan-limits";
 import { fail, ok, zodError, type ActionResult } from "@/lib/actions/result";
 
 /**
@@ -34,6 +35,10 @@ export async function createRole(input: RoleInput): Promise<ActionResult> {
   if (!ws) return notAdmin();
   const parsed = roleSchema.safeParse(input);
   if (!parsed.success) return zodError(parsed.error);
+  if (!parsed.data.seeAllProjects) {
+    const notIncluded = await featureLimit("clientRoles");
+    if (notIncluded) return notIncluded;
+  }
   if (await db.role.findFirst({ where: { workspaceId: ws, name: parsed.data.name } })) return fail("A role with that name already exists.");
   await db.role.create({ data: { ...parsed.data, workspaceId: ws } });
   return done();
@@ -44,6 +49,10 @@ export async function updateRole(roleId: string, input: RoleInput): Promise<Acti
   if (!ws) return notAdmin();
   const parsed = roleSchema.safeParse(input);
   if (!parsed.success) return zodError(parsed.error);
+  if (!parsed.data.seeAllProjects) {
+    const notIncluded = await featureLimit("clientRoles");
+    if (notIncluded) return notIncluded;
+  }
   const role = await db.role.findFirst({ where: { id: roleId, workspaceId: ws } });
   if (!role) return fail("That role no longer exists.");
   if (role.isSystem) return fail("The Admin role can't be edited.");

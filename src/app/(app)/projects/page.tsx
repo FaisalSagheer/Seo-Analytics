@@ -13,13 +13,15 @@ import { listProjectsFor } from "@/lib/roles";
 import { can, getViewerRole, requireUser } from "@/lib/session";
 import { env } from "@/lib/env";
 import { PagedList } from "@/components/performance/table-pager";
+import { currentPlan } from "@/lib/plan-limits";
 
 export const metadata: Metadata = { title: "Projects" };
 
 export default async function ProjectsPage({ searchParams }: PageProps<"/projects">) {
   const viewer = await requireUser();
   const role = await getViewerRole();
-  const [projects, sp, canCreate] = await Promise.all([listProjectsFor(role, viewer), searchParams, can("projects.create")]);
+  const [projects, sp, canCreate, plan] = await Promise.all([listProjectsFor(role, viewer), searchParams, can("projects.create"), currentPlan()]);
+  const used = projects.filter((p) => !p.isDemo).length;
   const openNew = sp.new === "1" && canCreate;
   const demoEnabled = canCreate && env().DEMO_MODE;
 
@@ -27,6 +29,21 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
     <>
       <PageHeader
         title="Projects"
+        description={
+          plan.projects == null ? null : (
+            <>
+              {used} of {plan.projects} project{plan.projects === 1 ? "" : "s"} on the {plan.label} plan
+              {role.isAdmin && used >= plan.projects && (
+                <>
+                  {" · "}
+                  <Link href="/billing" className="text-foreground underline underline-offset-4">
+                    See plans
+                  </Link>
+                </>
+              )}
+            </>
+          )
+        }
         actions={
           canCreate && (
             <>

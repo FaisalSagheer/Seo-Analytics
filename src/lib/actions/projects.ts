@@ -18,6 +18,7 @@ import {
   type ProjectGoogleInput,
   type ProjectInput,
 } from "@/lib/validations";
+import { keywordLimit, projectLimit } from "@/lib/plan-limits";
 import { fail, ok, zodError, type ActionResult } from "@/lib/actions/result";
 
 export async function createProject(input: ProjectInput): Promise<ActionResult<{ id: string }>> {
@@ -26,6 +27,8 @@ export async function createProject(input: ProjectInput): Promise<ActionResult<{
   const user = await requireUser();
   const parsed = projectSchema.safeParse(input);
   if (!parsed.success) return zodError(parsed.error);
+  const overLimit = await projectLimit();
+  if (overLimit) return overLimit;
   // The creator is a member, so a role that doesn't see every project can still open what it made
   const project = await db.project.create({
     data: { ...parsed.data, workspaceId: user.workspaceId, userId: user.id, members: { create: { userId: user.id } } },
@@ -84,6 +87,8 @@ export async function addKeywords(input: AddKeywordsInput): Promise<ActionResult
   const parsed = addKeywordsSchema.safeParse(input);
   if (!parsed.success) return zodError(parsed.error);
   const { project } = await requireProject(parsed.data.projectId);
+  const overLimit = await keywordLimit(project.id, parsed.data.phrases, project.isDemo);
+  if (overLimit) return overLimit;
   const { count } = await db.keyword.createMany({
     data: parsed.data.phrases.map((phrase) => ({
       projectId: project.id,

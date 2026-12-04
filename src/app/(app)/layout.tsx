@@ -4,7 +4,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listProjectsFor } from "@/lib/roles";
-import { getViewerRole, requireUser } from "@/lib/session";
+import { getViewerRole, getWorkspace, requireUser } from "@/lib/session";
+import { effectivePlan, PLANS } from "@/lib/plans";
 import { PermissionsProvider } from "@/components/permissions-provider";
 import { FilterPendingArea } from "@/components/dashboard/filter-pending";
 import { AppTour } from "@/components/app-tour";
@@ -20,12 +21,13 @@ import { AssistantSphere } from "@/components/assistant/assistant-sphere";
 async function AppShell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const role = await getViewerRole();
-  const projects = await listProjectsFor(role, user);
+  const [projects, workspace] = await Promise.all([listProjectsFor(role, user), getWorkspace()]);
   return (
     <PermissionsProvider role={role}>
     <AppTour tourSeen={user.tourSeen} pageToursSeen={user.pageToursSeen}>
     <SidebarProvider>
       <AppSidebar
+        merchantLocked={!PLANS[effectivePlan(workspace)].merchantCenter}
         projects={projects.map((p) => ({ id: p.id, name: p.name, domain: p.domain, isDemo: p.isDemo }))}
         user={{ name: user.name, email: user.email, image: user.image }}
       />

@@ -59,12 +59,15 @@ import { checkReturnPolicy, checkShipping, type Region, type ReturnPolicy, type 
 import { merchantProblem } from "@/lib/shopping";
 import { checkPromotion, toPromotion, type PromotionForm } from "@/lib/merchant-promotions";
 import { attributeValue, changedFields, checkProduct, inputSegment, toForm, validOfferId, type ProductForm } from "@/lib/merchant-products";
+import { featureLimit } from "@/lib/plan-limits";
 import { fail, ok, type ActionResult } from "@/lib/actions/result";
 
 /** Every Merchant Center write: the permission for that page and action, the project, its account, then the token. */
 async function writeContext(projectId: string, permission: Permission) {
   const blocked = await denied(permission);
   if (blocked) return { error: blocked };
+  const notIncluded = await featureLimit("merchantCenter");
+  if (notIncluded) return { error: notIncluded };
   const { project } = await requireProject(projectId);
   if (!project.merchantId) return { error: fail("Choose a Merchant Center account in Project settings first.") };
   const notYours = await propertyChoiceDenied(project);
