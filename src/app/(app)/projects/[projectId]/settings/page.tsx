@@ -34,8 +34,8 @@ export default async function ProjectSettingsPage({ params, searchParams }: Page
   let access: AccessRow[] | null = null;
   if (viewer.isAdmin && !project.isDemo) {
     const [users, roles, members] = await Promise.all([
-      db.user.findMany({ orderBy: { createdAt: "asc" }, select: { id: true, name: true, email: true, roleId: true, role: { select: { name: true, seeAllProjects: true, isSystem: true } } } }),
-      db.role.findFirst({ where: { isDefault: true }, select: { name: true, seeAllProjects: true, isSystem: true } }),
+      db.user.findMany({ where: { workspaceId: project.workspaceId }, orderBy: { createdAt: "asc" }, select: { id: true, name: true, email: true, roleId: true, role: { select: { name: true, seeAllProjects: true, isSystem: true } } } }),
+      db.role.findFirst({ where: { isDefault: true, workspaceId: project.workspaceId }, select: { name: true, seeAllProjects: true, isSystem: true } }),
       db.projectMember.findMany({ where: { projectId }, select: { userId: true } }),
     ]);
     const memberIds = new Set(members.map((m) => m.userId));

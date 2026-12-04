@@ -14,18 +14,19 @@ export default async function TeamPage() {
   const viewer = await requireAdmin();
   const [roles, users, invitations, projects] = await Promise.all([
     // Admin first, then the rest alphabetically
-    db.role.findMany({ orderBy: [{ isSystem: "desc" }, { name: "asc" }], include: { _count: { select: { users: true } } } }),
+    db.role.findMany({ where: { workspaceId: viewer.workspaceId }, orderBy: [{ isSystem: "desc" }, { name: "asc" }], include: { _count: { select: { users: true } } } }),
     db.user.findMany({
+      where: { workspaceId: viewer.workspaceId },
       orderBy: { createdAt: "asc" },
       select: { id: true, name: true, email: true, roleId: true, isActive: true, createdAt: true, role: { select: { name: true } } },
     }),
     db.invitation.findMany({
-      where: { acceptedAt: null, expiresAt: { gt: new Date() } },
+      where: { workspaceId: viewer.workspaceId, acceptedAt: null, expiresAt: { gt: new Date() } },
       orderBy: { createdAt: "desc" },
       include: { role: { select: { name: true } } },
     }),
     // Projects a new user can be given access to; demo projects are visible to every role that sees all
-    db.project.findMany({ where: { isDemo: false }, orderBy: { name: "asc" }, select: { id: true, name: true, domain: true } }),
+    db.project.findMany({ where: { workspaceId: viewer.workspaceId, isDemo: false }, orderBy: { name: "asc" }, select: { id: true, name: true, domain: true } }),
   ]);
   const fallback = roles.find((r) => r.isDefault);
   // Users with no role row resolve to the default role, so count and show them there

@@ -11,6 +11,7 @@ import { signupOpen } from "@/lib/signup";
 import { LIMITS, clientIp, rateHit, waitMessage } from "@/lib/rate-limit";
 import { MIN_PASSWORD_LENGTH, hashPassword } from "@/lib/password";
 import { assignInitialRole } from "@/lib/roles";
+import { workspaceForSignup } from "@/lib/workspaces";
 import { fail, ok, zodError, type ActionResult } from "@/lib/actions/result";
 
 const registerSchema = z.object({
@@ -29,15 +30,17 @@ export async function registerUser(input: { name: string; email: string; passwor
   const { name, email, password } = parsed.data;
   if (await db.user.findUnique({ where: { email } })) return fail("An account with this email already exists.");
   const id = randomUUID();
+  const workspaceId = await workspaceForSignup(name);
   await db.user.create({
     data: {
       id,
+      workspaceId,
       name,
       email,
       accounts: { create: { id: randomUUID(), accountId: id, providerId: "credential", password: await hashPassword(password) } },
     },
   });
-  await assignInitialRole(id);
+  await assignInitialRole(id, workspaceId);
   return ok(undefined);
 }
 

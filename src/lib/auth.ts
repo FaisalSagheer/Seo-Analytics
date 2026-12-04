@@ -11,6 +11,7 @@ import { env } from "@/lib/env";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { GOOGLE_DATA_SCOPES } from "@/lib/providers/google";
 import { assignInitialRole } from "@/lib/roles";
+import { workspaceForSignup } from "@/lib/workspaces";
 import { signupOpen } from "@/lib/signup";
 import { LIMITS, clientIp, rateClear, rateExceeded, rateHit } from "@/lib/rate-limit";
 
@@ -118,16 +119,19 @@ async function linkGoogle(account: Account, profile: Profile | undefined): Promi
     } else {
       if (!(await signupOpen())) return "/sign-in?error=signup-disabled";
       userId = randomUUID();
+      const name = profile?.name ?? email.split("@")[0];
+      const workspaceId = await workspaceForSignup(name);
       await db.user.create({
         data: {
           id: userId,
+          workspaceId,
           email,
-          name: profile?.name ?? email.split("@")[0],
+          name,
           image: typeof profile?.picture === "string" ? profile.picture : null,
           emailVerified: true,
         },
       });
-      await assignInitialRole(userId);
+      await assignInitialRole(userId, workspaceId);
     }
   }
 

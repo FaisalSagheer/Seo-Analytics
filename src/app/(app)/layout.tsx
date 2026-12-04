@@ -20,7 +20,7 @@ import { AssistantSphere } from "@/components/assistant/assistant-sphere";
 async function AppShell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const role = await getViewerRole();
-  const projects = await listProjectsFor(role, user.id);
+  const projects = await listProjectsFor(role, user);
   return (
     <PermissionsProvider role={role}>
     <AppTour tourSeen={user.tourSeen} pageToursSeen={user.pageToursSeen}>

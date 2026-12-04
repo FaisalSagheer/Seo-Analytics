@@ -12,10 +12,16 @@ import { addUserSchema, inviteSchema, roleSchema, type AddUserInput, type Invite
 import { hashPassword } from "@/lib/password";
 import { fail, ok, zodError, type ActionResult } from "@/lib/actions/result";
 
-/** Team and role changes are the Admin role's alone. */
-async function adminOnly() {
-  return (await getViewerRole()).isAdmin ? null : fail("Only admins can manage the team.");
+/**
+ * Team and role changes are the Admin role's alone, and only ever touch the admin's own
+ * workspace. Returns that workspace's id, or null when the viewer isn't an admin.
+ */
+async function adminWorkspace(): Promise<string | null> {
+  if (!(await getViewerRole()).isAdmin) return null;
+  return (await requireUser()).workspaceId;
 }
+
+const notAdmin = () => fail("Only admins can manage the team.");
 
 function done() {
   // Roles change what the whole shell shows, not just this page
@@ -24,24 +30,24 @@ function done() {
 }
 
 export async function createRole(input: RoleInput): Promise<ActionResult> {
-  const blocked = await adminOnly();
-  if (blocked) return blocked;
+  const ws = await adminWorkspace();
+  if (!ws) return notAdmin();
   const parsed = roleSchema.safeParse(input);
   if (!parsed.success) return zodError(parsed.error);
-  if (await db.role.findUnique({ where: { name: parsed.data.name } })) return fail("A role with that name already exists.");
-  await db.role.create({ data: parsed.data });
+  if (await db.role.findFirst({ where: { workspaceId: ws, name: parsed.data.name } })) return fail("A role with that name already exists.");
+  await db.role.create({ data: { ...parsed.data, workspaceId: ws } });
   return done();
 }
 
 export async function updateRole(roleId: string, input: RoleInput): Promise<ActionResult> {
-  const blocked = await adminOnly();
-  if (blocked) return blocked;
+  const ws = await adminWorkspace();
+  if (!ws) return notAdmin();
   const parsed = roleSchema.safeParse(input);
   if (!parsed.success) return zodError(parsed.error);
-  const role = await db.role.findUnique({ where: { id: roleId } });
+  const role = await db.role.findFirst({ where: { id: roleId, workspaceId: ws } });
   if (!role) return fail("That role no longer exists.");
   if (role.isSystem) return fail("The Admin role can't be edited.");
-  const clash = await db.role.findUnique({ where: { name: parsed.data.name } });
+  const clash = await db.role.findFirst({ where: { workspaceId: ws, name: parsed.data.name } });
   if (clash && clash.id !== roleId) return fail("A role with that name already exists.");
   await db.role.update({ where: { id: roleId }, data: parsed.data });
   return done();
@@ -49,13 +55,13 @@ export async function updateRole(roleId: string, input: RoleInput): Promise<Acti
 
 /** Members on the deleted role move to the default role. */
 export async function deleteRole(roleId: string): Promise<ActionResult> {
-  const blocked = await adminOnly();
-  if (blocked) return blocked;
-  const role = await db.role.findUnique({ where: { id: roleId } });
+  const ws = await adminWorkspace();
+  if (!ws) return notAdmin();
+  const role = await db.role.findFirst({ where: { id: roleId, workspaceId: ws } });
   if (!role) return fail("That role no longer exists.");
   if (role.isSystem) return fail("The Admin role can't be deleted.");
   if (role.isDefault) return fail("Make another role the default before deleting this one.");
-  const fallback = await db.role.findFirst({ where: { isDefault: true } });
+  const fallback = await db.role.findFirst({ where: { isDefault: true, workspaceId: ws } });
   await db.$transaction([
     db.user.updateMany({ where: { roleId }, data: { roleId: fallback?.id ?? null } }),
     db.role.delete({ where: { id: roleId } }),
@@ -64,29 +70,29 @@ export async function deleteRole(roleId: string): Promise<ActionResult> {
 }
 
 export async function setDefaultRole(roleId: string): Promise<ActionResult> {
-  const blocked = await adminOnly();
-  if (blocked) return blocked;
-  const role = await db.role.findUnique({ where: { id: roleId } });
+  const ws = await adminWorkspace();
+  if (!ws) return notAdmin();
+  const role = await db.role.findFirst({ where: { id: roleId, workspaceId: ws } });
   if (!role) return fail("That role no longer exists.");
   // New sign-ups landing on Admin would hand the whole team to strangers
   if (role.isSystem) return fail("The Admin role can't be the default for new sign-ups.");
   await db.$transaction([
-    db.role.updateMany({ where: { isDefault: true }, data: { isDefault: false } }),
+    db.role.updateMany({ where: { isDefault: true, workspaceId: ws }, data: { isDefault: false } }),
     db.role.update({ where: { id: roleId }, data: { isDefault: true } }),
   ]);
   return done();
 }
 
 export async function assignRole(userId: string, roleId: string): Promise<ActionResult> {
-  const blocked = await adminOnly();
-  if (blocked) return blocked;
+  const ws = await adminWorkspace();
+  if (!ws) return notAdmin();
   const [user, role] = await Promise.all([
-    db.user.findUnique({ where: { id: userId }, include: { role: true } }),
-    db.role.findUnique({ where: { id: roleId } }),
+    db.user.findFirst({ where: { id: userId, workspaceId: ws }, include: { role: true } }),
+    db.role.findFirst({ where: { id: roleId, workspaceId: ws } }),
   ]);
   if (!user || !role) return fail("That user or role no longer exists.");
   if (user.role?.isSystem && !role.isSystem) {
-    const admins = await db.user.count({ where: { role: { isSystem: true } } });
+    const admins = await db.user.count({ where: { workspaceId: ws, role: { isSystem: true } } });
     if (admins <= 1) return fail("The team needs at least one admin. Make someone else an admin first.");
   }
   await db.user.update({ where: { id: userId }, data: { roleId } });
@@ -97,11 +103,11 @@ const INVITE_DAYS = 7;
 
 /** Blocks sign-in and existing sessions without deleting anything the person created. */
 export async function setMemberActive(userId: string, active: boolean): Promise<ActionResult> {
-  const blocked = await adminOnly();
-  if (blocked) return blocked;
+  const ws = await adminWorkspace();
+  if (!ws) return notAdmin();
   const me = await requireUser();
   if (userId === me.id) return fail("You can't deactivate your own account. Ask another admin.");
-  const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
+  const user = await db.user.findFirst({ where: { id: userId, workspaceId: ws }, select: { id: true } });
   if (!user) return fail("That user no longer exists.");
   await db.user.update({ where: { id: userId }, data: { isActive: active } });
   return done();
@@ -114,21 +120,21 @@ export async function setMemberActive(userId: string, active: boolean): Promise<
 export type InviteResult = { link: string; expiresAt: string; emailed: boolean; emailError?: string; emailConfigured: boolean };
 
 export async function createInvite(input: InviteInput): Promise<ActionResult<InviteResult>> {
-  const blocked = await adminOnly();
-  if (blocked) return blocked;
+  const ws = await adminWorkspace();
+  if (!ws) return notAdmin();
   const parsed = inviteSchema.safeParse(input);
   if (!parsed.success) return zodError(parsed.error);
   const { email, roleId } = parsed.data;
-  if (await db.user.findUnique({ where: { email } })) return fail("That email already has an account. Change their role on Team instead.");
-  const role = await db.role.findUnique({ where: { id: roleId } });
+  if (await db.user.findUnique({ where: { email } })) return fail("That email already has a Seo Engine account. If it's on your team, change their role below.");
+  const role = await db.role.findFirst({ where: { id: roleId, workspaceId: ws } });
   if (!role) return fail("That role no longer exists.");
 
   // A new invite for the same person replaces the old link
-  await db.invitation.deleteMany({ where: { email, acceptedAt: null } });
+  await db.invitation.deleteMany({ where: { email, acceptedAt: null, workspaceId: ws } });
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + INVITE_DAYS * 86_400_000);
   const me = await requireUser();
-  await db.invitation.create({ data: { email, roleId, tokenHash: sha256(token), invitedById: me.id, expiresAt } });
+  await db.invitation.create({ data: { workspaceId: ws, email, roleId, tokenHash: sha256(token), invitedById: me.id, expiresAt } });
   // Re-renders the Team page in this response, so the pending list shows the new invitation without a client refresh
   refresh();
   const link = `${env().APP_URL}/invite/${token}`;
@@ -146,17 +152,17 @@ export async function createInvite(input: InviteInput): Promise<ActionResult<Inv
 }
 
 export async function revokeInvite(invitationId: string): Promise<ActionResult> {
-  const blocked = await adminOnly();
-  if (blocked) return blocked;
-  await db.invitation.deleteMany({ where: { id: invitationId, acceptedAt: null } });
+  const ws = await adminWorkspace();
+  if (!ws) return notAdmin();
+  await db.invitation.deleteMany({ where: { id: invitationId, acceptedAt: null, workspaceId: ws } });
   return done();
 }
 
 /** For someone who can't get the email: the admin makes a one-time reset link and passes it on. */
 export async function createPasswordResetLink(userId: string): Promise<ActionResult<InviteResult>> {
-  const blocked = await adminOnly();
-  if (blocked) return blocked;
-  const user = await db.user.findUnique({ where: { id: userId }, select: { id: true, email: true, isActive: true } });
+  const ws = await adminWorkspace();
+  if (!ws) return notAdmin();
+  const user = await db.user.findFirst({ where: { id: userId, workspaceId: ws }, select: { id: true, email: true, isActive: true } });
   if (!user) return fail("That user no longer exists.");
   if (!user.isActive) return fail("Reactivate this account first.");
   const me = await requireUser();
@@ -178,18 +184,18 @@ export async function createPasswordResetLink(userId: string): Promise<ActionRes
  * link isn't practical. The person can choose their own password later with a reset link.
  */
 export async function addUser(input: AddUserInput): Promise<ActionResult<{ email: string; projects: number }>> {
-  const blocked = await adminOnly();
-  if (blocked) return blocked;
+  const ws = await adminWorkspace();
+  if (!ws) return notAdmin();
   const parsed = addUserSchema.safeParse(input);
   if (!parsed.success) return zodError(parsed.error);
   const { name, email, password, roleId } = parsed.data;
-  if (await db.user.findUnique({ where: { email } })) return fail("That email already has an account. Change their role below instead.");
-  const role = await db.role.findUnique({ where: { id: roleId } });
+  if (await db.user.findUnique({ where: { email } })) return fail("That email already has a Seo Engine account. If it's on your team, change their role below.");
+  const role = await db.role.findFirst({ where: { id: roleId, workspaceId: ws } });
   if (!role) return fail("That role no longer exists.");
   // Roles that see every project don't need memberships; demo projects aren't assignable
   const projectIds = role.isSystem || role.seeAllProjects ? [] : [...new Set(parsed.data.projectIds)];
   const projects = projectIds.length
-    ? await db.project.findMany({ where: { id: { in: projectIds }, isDemo: false }, select: { id: true } })
+    ? await db.project.findMany({ where: { id: { in: projectIds }, workspaceId: ws, isDemo: false }, select: { id: true } })
     : [];
 
   const userId = randomUUID();
@@ -198,6 +204,7 @@ export async function addUser(input: AddUserInput): Promise<ActionResult<{ email
     db.user.create({
       data: {
         id: userId,
+        workspaceId: ws,
         name,
         email,
         // An admin entered the address, so a later Google sign-in with it may link to this account
@@ -208,7 +215,7 @@ export async function addUser(input: AddUserInput): Promise<ActionResult<{ email
       },
     }),
     // A pending invitation for the same address is now pointless
-    db.invitation.deleteMany({ where: { email, acceptedAt: null } }),
+    db.invitation.deleteMany({ where: { email, acceptedAt: null, workspaceId: ws } }),
   ]);
   revalidatePath("/", "layout");
   return ok({ email, projects: projects.length });

@@ -14,6 +14,9 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { seedDemoProject } from "../src/lib/demo/seed-project";
 import { resolveDatabaseConfig } from "../src/lib/database-url";
 
+/** The workspace the seeded admin and demo user belong to (created by the workspaces migration). */
+const DEFAULT_WORKSPACE = "ws_default";
+
 const db = new PrismaClient({ adapter: new PrismaMariaDb(resolveDatabaseConfig()) });
 
 const email = process.env.DEMO_EMAIL ?? "demo@seoengine.local";
@@ -36,6 +39,7 @@ async function seedDemo() {
   await db.user.create({
     data: {
       id: userId,
+      workspaceId: DEFAULT_WORKSPACE,
       email,
       name: "Demo User",
       emailVerified: true,
@@ -46,7 +50,7 @@ async function seedDemo() {
       },
     },
   });
-  const project = await seedDemoProject(db, userId);
+  const project = await seedDemoProject(db, userId, DEFAULT_WORKSPACE);
   console.log(`Seeded demo user ${email} with project ${project.domain}`);
 }
 
@@ -60,11 +64,12 @@ async function seedAdmin() {
   // The demo step deletes and recreates this address, so it can't also be the admin
   if (adminEmail === email.toLowerCase()) throw new Error("SEED_ADMIN_EMAIL can't be the same as DEMO_EMAIL.");
 
-  const adminRole = await db.role.findFirst({ where: { isSystem: true } });
+  const adminRole = await db.role.findFirst({ where: { isSystem: true, workspaceId: DEFAULT_WORKSPACE } });
   if (!adminRole) throw new Error("The Admin role doesn't exist. Run `npm run db:deploy` first.");
 
   const existing = await db.user.findUnique({ where: { email: adminEmail } });
   if (existing) {
+    if (existing.workspaceId !== DEFAULT_WORKSPACE) throw new Error(`${adminEmail} belongs to another workspace, so it can't be made this server's admin.`);
     await db.user.update({ where: { id: existing.id }, data: { roleId: adminRole.id } });
     console.log(`${adminEmail} already exists: made Admin (password unchanged)`);
     return;
@@ -76,6 +81,7 @@ async function seedAdmin() {
   await db.user.create({
     data: {
       id: userId,
+      workspaceId: DEFAULT_WORKSPACE,
       email: adminEmail,
       name: "Admin",
       emailVerified: true,
@@ -89,6 +95,8 @@ async function seedAdmin() {
 }
 
 async function main() {
+  // The seed works on the default workspace, which the workspaces migration creates
+  if (!(await db.workspace.findUnique({ where: { id: DEFAULT_WORKSPACE } }))) throw new Error("The default workspace doesn't exist. Run `npm run db:deploy` first.");
   await seedDemo();
   await seedAdmin();
 }

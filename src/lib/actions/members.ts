@@ -20,7 +20,8 @@ export async function setProjectAccess(input: { projectId: string; userId: strin
   const { project } = await requireProject(projectId);
   if (project.isDemo) return fail("The demo project is visible to roles that see every project.");
   if (allowed) {
-    const user = await db.user.findUnique({ where: { id: userId }, select: { id: true } });
+    // Only people in the project's own workspace can be given access
+    const user = await db.user.findFirst({ where: { id: userId, workspaceId: project.workspaceId }, select: { id: true } });
     if (!user) return fail("That user no longer exists.");
     await db.projectMember.upsert({
       where: { projectId_userId: { projectId, userId } },

@@ -33,6 +33,7 @@ export async function acceptInvite(input: AcceptInviteInput): Promise<ActionResu
     await tx.user.create({
       data: {
         id: userId,
+        workspaceId: invite.workspaceId,
         email: invite.email,
         name,
         emailVerified: true,

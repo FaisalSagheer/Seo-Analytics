@@ -11,10 +11,10 @@ function day(offset: number) {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - offset));
 }
 
-/** Creates a fully populated demo project (rankings, Search Console, GA4) for a user. */
-export async function seedDemoProject(db: PrismaClient, userId: string) {
+/** Creates a fully populated demo project (rankings, Search Console, GA4) for a user, in their workspace. */
+export async function seedDemoProject(db: PrismaClient, userId: string, workspaceId: string) {
   const project = await db.project.create({
-    data: { userId, name: "Demo project", domain: DEMO_DOMAIN, isDemo: true, lastSyncedAt: new Date(), members: { create: { userId } } },
+    data: { workspaceId, userId, name: "Demo project", domain: DEMO_DOMAIN, isDemo: true, lastSyncedAt: new Date(), members: { create: { userId } } },
   });
 
   await db.keyword.createMany({

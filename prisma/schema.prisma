@@ -7,6 +7,39 @@ datasource db {
   provider = "mysql"
 }
 
+// ---- Workspaces ----
+
+/// One customer: its own users, roles, projects and invitations, and one subscription.
+model Workspace {
+  id                 String       @id @default(cuid())
+  name               String       @db.VarChar(120)
+  plan               Plan         @default(FREE)
+  /// Lemon Squeezy subscription, kept in step by the billing webhook
+  lsCustomerId       String?      @db.VarChar(64)
+  lsSubscriptionId   String?      @unique(map: "Workspace_lsSubscriptionId_key") @db.VarChar(64)
+  lsVariantId        String?      @db.VarChar(64)
+  /// Lemon Squeezy status: on_trial, active, paused, past_due, unpaid, cancelled, expired
+  subscriptionStatus String?      @db.VarChar(32)
+  renewsAt           DateTime?
+  endsAt             DateTime?
+  /// The subscription's updated_at from the last webhook applied; older events are ignored
+  lsUpdatedAt        DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  users              User[]
+  roles              Role[]
+  projects           Project[]
+  invitations        Invitation[]
+
+  @@map("workspace")
+}
+
+enum Plan {
+  FREE
+  PRO
+  AGENCY
+}
+
 // ---- Auth ----
 // NextAuth with JWT sessions and no adapter: lib/auth.ts writes User and Account itself.
 // Account holds a "credential" row (password hash) and/or a "google" row (encrypted tokens).
@@ -14,6 +47,9 @@ datasource db {
 
 model User {
   id              String       @id
+  /// A user belongs to exactly one workspace
+  workspaceId     String
+  workspace       Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade, map: "User_workspaceId_fkey")
   name            String
   email           String       @unique
   emailVerified   Boolean      @default(false)
@@ -43,16 +79,18 @@ model User {
   apiKeys             ApiKey[]
 
   @@index([roleId])
+  @@index([workspaceId], map: "User_workspaceId_idx")
   @@map("user")
 }
 
 // ---- Roles ----
 
-/// Team-wide roles. Every signed-in user can view every project; a role only
-/// decides what they can change.
+/// A workspace's roles: what each member can change, and whether they see every project.
 model Role {
   id             String       @id @default(cuid())
-  name           String       @unique @db.VarChar(64)
+  workspaceId    String
+  workspace      Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade, map: "Role_workspaceId_fkey")
+  name           String       @db.VarChar(64)
   description    String       @default("") @db.VarChar(255)
   /// Permission keys from lib/permissions.ts
   permissions    Json
@@ -60,13 +98,14 @@ model Role {
   isSystem       Boolean      @default(false)
   /// Sees every project. Off for client roles: they see only the projects they're a member of
   seeAllProjects Boolean      @default(true)
-  /// Given to new sign-ups and to users whose role is deleted. Exactly one.
+  /// Given to new members and to users whose role is deleted. Exactly one per workspace.
   isDefault      Boolean      @default(false)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   users          User[]
   invitations    Invitation[]
 
+  @@unique([workspaceId, name], map: "role_workspaceId_name_key")
   @@map("role")
 }
 
@@ -134,6 +173,8 @@ model Verification {
 
 model Project {
   id                  String    @id @default(cuid())
+  workspaceId         String
+  workspace           Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade, map: "Project_workspaceId_fkey")
   userId              String
   user                User      @relation(fields: [userId], references: [id], onDelete: Cascade, map: "Project_userId_fkey")
   name                String
@@ -172,6 +213,7 @@ model Project {
   linkImports       LinkImport[]
 
   @@index([userId], map: "Project_userId_idx")
+  @@index([workspaceId], map: "Project_workspaceId_idx")
   @@map("project")
 }
 
@@ -517,6 +559,8 @@ model LinkImportRow {
 /// An invite link for someone new. Only a hash of the link is stored; it works once, until it expires.
 model Invitation {
   id          String    @id @default(cuid())
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade, map: "Invitation_workspaceId_fkey")
   email       String    @db.VarChar(191)
   roleId      String
   role        Role      @relation(fields: [roleId], references: [id], onDelete: Cascade, map: "Invitation_roleId_fkey")
@@ -528,6 +572,7 @@ model Invitation {
   createdAt   DateTime  @default(now())
 
   @@index([email], map: "Invitation_email_idx")
+  @@index([workspaceId], map: "Invitation_workspaceId_idx")
   @@map("invitation")
 }
 

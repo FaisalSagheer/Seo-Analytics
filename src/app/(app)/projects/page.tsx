@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Projects" };
 export default async function ProjectsPage({ searchParams }: PageProps<"/projects">) {
   const viewer = await requireUser();
   const role = await getViewerRole();
-  const [projects, sp, canCreate] = await Promise.all([listProjectsFor(role, viewer.id), searchParams, can("projects.create")]);
+  const [projects, sp, canCreate] = await Promise.all([listProjectsFor(role, viewer), searchParams, can("projects.create")]);
   const openNew = sp.new === "1" && canCreate;
   const demoEnabled = canCreate && env().DEMO_MODE;
 

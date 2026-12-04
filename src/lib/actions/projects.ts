@@ -28,7 +28,7 @@ export async function createProject(input: ProjectInput): Promise<ActionResult<{
   if (!parsed.success) return zodError(parsed.error);
   // The creator is a member, so a role that doesn't see every project can still open what it made
   const project = await db.project.create({
-    data: { ...parsed.data, userId: user.id, members: { create: { userId: user.id } } },
+    data: { ...parsed.data, workspaceId: user.workspaceId, userId: user.id, members: { create: { userId: user.id } } },
   });
   revalidatePath("/projects");
   return ok({ id: project.id });
@@ -73,7 +73,7 @@ export async function createDemoProject(): Promise<ActionResult<{ id: string }>>
   if (blocked) return blocked;
   if (!env().DEMO_MODE) return fail("Demo mode is disabled on this server.");
   const user = await requireUser();
-  const project = await seedDemoProject(db, user.id);
+  const project = await seedDemoProject(db, user.id, user.workspaceId);
   revalidatePath("/projects");
   return ok({ id: project.id });
 }

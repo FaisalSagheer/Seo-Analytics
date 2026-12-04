@@ -19,11 +19,11 @@ export const getSession = cache(async () => {
   const session = await auth();
   const id = session?.user?.id;
   if (!id) return null;
-  const user = await db.user.findUnique({ where: { id }, select: { id: true, name: true, email: true, image: true, isActive: true, sessionsValidFrom: true, tourSeenAt: true, pageToursSeen: true } });
+  const user = await db.user.findUnique({ where: { id }, select: { id: true, workspaceId: true, name: true, email: true, image: true, isActive: true, sessionsValidFrom: true, tourSeenAt: true, pageToursSeen: true } });
   if (!user?.isActive) return null;
   // A password reset signs everyone out: sessions issued before it are refused
   if (user.sessionsValidFrom && (session?.issuedAt ?? 0) * 1000 < user.sessionsValidFrom.getTime()) return null;
-  return { user: { id: user.id, name: user.name, email: user.email, image: user.image, tourSeen: user.tourSeenAt != null, pageToursSeen: (user.pageToursSeen ?? "").split(",").filter(Boolean) } };
+  return { user: { id: user.id, workspaceId: user.workspaceId, name: user.name, email: user.email, image: user.image, tourSeen: user.tourSeenAt != null, pageToursSeen: (user.pageToursSeen ?? "").split(",").filter(Boolean) } };
 });
 
 /** Gate for every signed-in page and action. */
@@ -35,6 +35,14 @@ export async function requireUser() {
 
 /** The signed-in user's role, resolved once per request. */
 export const getViewerRole = cache(async () => resolveRole((await requireUser()).id));
+
+/** The signed-in user's workspace (plan and subscription included), once per request. */
+export const getWorkspace = cache(async () => {
+  const { workspaceId } = await requireUser();
+  const workspace = await db.workspace.findUnique({ where: { id: workspaceId } });
+  if (!workspace) redirect("/sign-in");
+  return workspace;
+});
 
 export async function can(permission: Permission) {
   return (await getViewerRole()).permissions.includes(permission);
@@ -58,13 +66,13 @@ export async function requireAdmin() {
 }
 
 /**
- * Gate for a project's pages and actions. 404s both when it doesn't exist and when
- * the viewer isn't allowed to see it, so other projects' existence isn't revealed.
+ * Gate for a project's pages and actions. 404s when it doesn't exist, belongs to another
+ * workspace, or the viewer isn't allowed to see it, so other projects' existence isn't revealed.
  */
 export async function requireProject(projectId: string) {
   const user = await requireUser();
   const project = await getProject(projectId);
   if (!project) notFound();
-  if (!(await canViewProject(await getViewerRole(), user.id, project.id))) notFound();
+  if (!(await canViewProject(await getViewerRole(), user, project))) notFound();
   return { user, project };
 }
