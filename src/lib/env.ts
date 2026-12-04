@@ -38,6 +38,12 @@ const envSchema = z.object({
   // How many reverse proxies sit in front of the app and append to X-Forwarded-For. Rate limits count
   // the address the last trusted proxy saw; 0 ignores the header (everyone shares one bucket).
   TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+  // Subscriptions through Lemon Squeezy (optional). Without them the Billing page explains that billing isn't set up.
+  LEMONSQUEEZY_API_KEY: z.string().optional(),
+  LEMONSQUEEZY_STORE_ID: z.string().optional(),
+  LEMONSQUEEZY_WEBHOOK_SECRET: z.string().optional(),
+  LEMONSQUEEZY_VARIANT_PRO: z.string().optional(),
+  LEMONSQUEEZY_VARIANT_AGENCY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema> & { APP_URL: string };
@@ -61,4 +67,9 @@ export function env(): Env {
 export function googleConfigured() {
   const e = env();
   return Boolean(e.GOOGLE_CLIENT_ID && e.GOOGLE_CLIENT_SECRET);
+}
+
+export function billingConfigured() {
+  const e = env();
+  return Boolean(e.LEMONSQUEEZY_API_KEY && e.LEMONSQUEEZY_STORE_ID && e.LEMONSQUEEZY_VARIANT_PRO && e.LEMONSQUEEZY_VARIANT_AGENCY);
 }

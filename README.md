@@ -82,6 +82,21 @@ Search Console reports the **average position** your pages were shown at for a q
 
 **Which page ranks.** Each day stores the page that got the most impressions for the keyword, so the Rankings table shows today's page and the keyword's change log shows when it switched. A keyword's page lists every page of the site that showed for it in the range, with impressions, share, clicks and average position. Rankings flags **Page changed** when the ranking page switched in the selected range, and **N pages compete** when two or more pages each get at least 20% of the keyword's impressions; the **Ranking page** filter narrows the table to either.
 
+## Workspaces, plans and billing
+
+Every customer has a **workspace**: its own people, roles, projects and invitations. Nobody sees another workspace's data, and a project from another workspace answers "not found". With `ALLOW_SIGNUP="true"` each sign-up gets a new workspace on the Free plan and becomes its Admin; others join only through an invitation. Data that existed before workspaces is in the **Default workspace**, on the Agency plan without a subscription.
+
+| | Free | Pro | Agency |
+|---|---|---|---|
+| Projects | 1 | 5 | Unlimited |
+| Tracked keywords per project | 25 | 500 | 2,000 |
+| Merchant Center | | | ✓ |
+| Client roles (see only chosen projects) | | | ✓ |
+
+The limits are in `src/lib/plans.ts`. Going over a limit only blocks adding more; nothing is deleted when a plan changes, and demo projects don't count.
+
+Payments go through **Lemon Squeezy**, which handles checkout, tax, invoices and the customer portal. Admins open **Billing** in the sidebar to upgrade, change plan or manage the subscription. To set it up, create two subscription products in Lemon Squeezy, put the API key, store id, webhook secret and both variant ids in the `LEMONSQUEEZY_*` settings, and point a webhook with the `subscription_*` events at `https://<your site>/api/billing/webhook`. The webhook keeps each workspace's plan in step: a cancelled subscription keeps its plan until the paid period ends, then the workspace moves to Free.
+
 ## Team, roles and client access
 
 Each user has one role. A role decides what they can change (for example create projects, edit settings or connect Google), and whether they **see every project**:

@@ -24,6 +24,7 @@ import {
   Settings2Icon,
   UsersIcon,
   LockIcon,
+  CreditCardIcon,
 } from "lucide-react";
 import { signOut as authSignOut } from "next-auth/react";
 import { toast } from "sonner";
@@ -186,6 +187,12 @@ export function AppSidebar({
                 <SidebarMenuButton isActive={pathname === "/team"} tooltip="Team & roles" render={<Link href="/team" />}>
                   <UsersIcon />
                   <span>Team & roles</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton isActive={pathname === "/billing"} tooltip="Billing" render={<Link href="/billing" />}>
+                  <CreditCardIcon />
+                  <span>Billing</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
