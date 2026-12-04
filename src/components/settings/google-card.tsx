@@ -61,7 +61,7 @@ export function GoogleCard({
       </CardHeader>
       <CardFooter className="flex-col items-start gap-2">
         {linked && !connected && (
-          <p role="status" className="text-sm text-amber-700 dark:text-amber-400">
+          <p role="status" className="text-warning text-sm">
             Google is connected, but Search Console and GA4 access wasn&apos;t granted, so syncing won&apos;t work. Click Reconnect Google and
             tick both permissions.
           </p>

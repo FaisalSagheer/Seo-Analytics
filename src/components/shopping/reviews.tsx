@@ -89,7 +89,7 @@ export function Reviews({ projectId, reviews }: { projectId: string; reviews: Pr
                           {s != null && (
                             <span className="flex" aria-label={`${s} of 5 stars`}>
                               {[1, 2, 3, 4, 5].map((n) => (
-                                <StarIcon key={n} className={n <= s ? "size-3.5 fill-amber-400 text-amber-400" : "text-muted-foreground size-3.5"} />
+                                <StarIcon key={n} className={n <= s ? "fill-star text-star size-3.5" : "text-muted-foreground size-3.5"} />
                               ))}
                             </span>
                           )}

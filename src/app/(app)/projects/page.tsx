@@ -78,13 +78,13 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/project
       ) : (
         <PagedList as="div" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" items={projects.map((p) => (
             <Link key={p.id} href={`/projects/${p.id}`} className="group rounded-xl focus-visible:outline-2">
-              <Card className="group-hover:ring-primary/40 h-full transition-shadow">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+              <Card className="group-hover:ring-primary/50 h-full gap-6 transition-shadow group-hover:shadow-[0_18px_40px_-24px_rgba(17,19,24,0.35)]">
+                <CardHeader className="gap-2">
+                  <CardDescription className="flex items-center justify-between gap-2 text-[0.7rem] font-medium tracking-[0.12em] uppercase">
                     <span className="truncate">{p.name}</span>
                     {p.isDemo && <Badge variant="secondary">Demo</Badge>}
-                  </CardTitle>
-                  <CardDescription className="truncate">{p.domain}</CardDescription>
+                  </CardDescription>
+                  <CardTitle className="truncate font-serif text-3xl leading-tight font-normal">{p.domain}</CardTitle>
                 </CardHeader>
                 <CardFooter className="text-muted-foreground mt-auto flex justify-between text-xs">
                   <span>

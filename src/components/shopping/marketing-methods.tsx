@@ -76,7 +76,7 @@ const BADGE: Record<string, { label: string; className: string }> = {
   ENABLED: {
     label: "Active",
     className:
-      "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300",
+      "bg-success/12 text-success",
   },
   ELIGIBLE: { label: "Off", className: "bg-muted text-muted-foreground" },
   NOT_ELIGIBLE: {

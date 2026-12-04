@@ -58,7 +58,7 @@ export default async function StoreQualityPage({ params }: PageProps<"/projects/
                 .sort((a, b) => Number(a.ok) - Number(b.ok))
                 .map((c) => (
                   <li key={c.id} className="flex items-start gap-3 py-3">
-                    {c.ok ? <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-emerald-600" /> : <CircleAlertIcon className="text-destructive mt-0.5 size-4 shrink-0" />}
+                    {c.ok ? <CircleCheckIcon className="mt-0.5 size-4 shrink-0 text-success" /> : <CircleAlertIcon className="text-destructive mt-0.5 size-4 shrink-0" />}
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="text-sm font-medium">{c.label}</span>
                       <span className="text-muted-foreground text-xs">{c.detail}</span>

@@ -133,7 +133,7 @@ export async function InsightsView({ projectId, sp, report }: { projectId: strin
                       <TableRow key={`${r.category}-${r.rank}-${i}`}>
                         <TableCell className="tabular-nums">
                           {r.rank}
-                          {moved ? <span className={moved > 0 ? "text-xs text-emerald-600" : "text-destructive text-xs"}> {moved > 0 ? `↑${moved}` : `↓${-moved}`}</span> : null}
+                          {moved ? <span className={moved > 0 ? "text-success text-xs" : "text-destructive text-xs"}> {moved > 0 ? `↑${moved}` : `↓${-moved}`}</span> : null}
                         </TableCell>
                         <TableCell className="max-w-sm">
                           <span className="block truncate font-medium">{r.title}</span>

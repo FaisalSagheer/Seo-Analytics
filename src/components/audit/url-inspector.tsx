@@ -15,8 +15,8 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 
 const VERDICT: Record<string, { label: string; variant: "secondary" | "destructive" | "outline"; tone: string }> = {
-  PASS: { label: "URL is on Google", variant: "secondary", tone: "text-emerald-700 dark:text-emerald-400" },
-  NEUTRAL: { label: "URL is not on Google", variant: "outline", tone: "text-amber-700 dark:text-amber-400" },
+  PASS: { label: "URL is on Google", variant: "secondary", tone: "text-success" },
+  NEUTRAL: { label: "URL is not on Google", variant: "outline", tone: "text-warning" },
   FAIL: { label: "URL is not on Google: error", variant: "destructive", tone: "text-destructive" },
 };
 

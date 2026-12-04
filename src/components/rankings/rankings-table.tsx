@@ -318,7 +318,7 @@ export function RankingsTable({ projectId, rows }: { projectId: string; rows: Ra
                           </Badge>
                         )}
                         {r.competingPages >= 2 && (
-                          <Badge variant="outline" className="text-[10px] text-amber-700 dark:text-amber-400" title="Several of your pages split this keyword's impressions">
+                          <Badge variant="outline" className="text-warning text-[10px]" title="Several of your pages split this keyword's impressions">
                             {r.competingPages} pages compete
                           </Badge>
                         )}

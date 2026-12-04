@@ -58,7 +58,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex flex-wrap items-center gap-2">
+            <CardTitle className="flex flex-wrap items-center gap-2 font-serif text-3xl font-normal">
               {plan.label} plan
               {workspace.subscriptionStatus && <Badge variant={workspace.subscriptionStatus === "active" ? "secondary" : "outline"}>{STATUS[workspace.subscriptionStatus] ?? workspace.subscriptionStatus}</Badge>}
               {manual && <Badge variant="outline">Not billed</Badge>}
@@ -75,15 +75,15 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="text-muted-foreground text-sm">Projects</p>
-              <p className="text-2xl font-semibold tabular-nums">
+              <p className="text-muted-foreground text-[0.7rem] font-medium tracking-[0.12em] uppercase">Projects</p>
+              <p className="font-serif text-4xl tabular-nums">
                 {projects}
                 <span className="text-muted-foreground text-base font-normal"> / {plan.projects ?? "unlimited"}</span>
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground text-sm">Most keywords in one project</p>
-              <p className="text-2xl font-semibold tabular-nums">
+              <p className="text-muted-foreground text-[0.7rem] font-medium tracking-[0.12em] uppercase">Most keywords in one project</p>
+              <p className="font-serif text-4xl tabular-nums">
                 {biggest[0]?._count ?? 0}
                 <span className="text-muted-foreground text-base font-normal"> / {plan.keywordsPerProject.toLocaleString()}</span>
               </p>
@@ -104,7 +104,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
               return (
                 <Card key={key} className={isCurrent ? "ring-primary ring-2" : undefined}>
                   <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 font-serif text-3xl font-normal">
                       {PLANS[key].label}
                       {isCurrent && <Badge>Current</Badge>}
                     </CardTitle>

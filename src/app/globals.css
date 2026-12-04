@@ -156,6 +156,24 @@
   }
 }
 
+/*
+ * A row of stat cards reads as one joined strip with hairlines between the numbers, like the
+ * landing page. Unlayered on purpose, so it wins over the grid's gap and the cards' own ring.
+ */
+.grid:has(> [data-stat]) {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+}
+.grid:has(> [data-stat]) > [data-stat] {
+  border-radius: 0;
+  box-shadow:
+    1px 0 0 var(--border),
+    0 1px 0 var(--border);
+}
+
 @page {
   margin: 14mm;
 }
