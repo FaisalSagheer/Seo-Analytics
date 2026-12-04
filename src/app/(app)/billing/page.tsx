@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/lib/db";
 import { billingConfigured } from "@/lib/env";
-import { effectivePlan, PLAN_ORDER, PLANS, type PlanKey } from "@/lib/plans";
+import { effectivePlan, PLAN_ORDER, PLANS, planFeatures } from "@/lib/plans";
 import { getWorkspace, requireAdmin } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Billing" };
@@ -21,18 +21,6 @@ const STATUS: Record<string, string> = {
   expired: "Expired",
   paused: "Paused",
 };
-
-function features(key: PlanKey) {
-  const p = PLANS[key];
-  return [
-    p.projects == null ? "Unlimited projects" : `${p.projects} project${p.projects === 1 ? "" : "s"}`,
-    `${p.keywordsPerProject.toLocaleString()} tracked keywords per project`,
-    "Search Console, GA4, rankings, site audit, backlinks",
-    "Gemini assistant (your own key)",
-    ...(p.merchantCenter ? ["Merchant Center"] : []),
-    ...(p.clientRoles ? ["Client roles that see only chosen projects"] : []),
-  ];
-}
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireAdmin();
@@ -124,7 +112,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                   </CardHeader>
                   <CardContent>
                     <ul className="flex flex-col gap-2 text-sm">
-                      {features(key).map((f) => (
+                      {planFeatures(key).map((f) => (
                         <li key={f} className="flex gap-2">
                           <CheckIcon className="text-primary mt-0.5 size-4 shrink-0" />
                           {f}

@@ -21,9 +21,11 @@ type Props = {
   error?: string;
   /** A heads-up rather than a failure, e.g. being sent here from a page that needs sign-in */
   warning?: string;
+  /** Where to go once signed in, e.g. Billing after choosing a plan on the landing page */
+  next?: string;
 };
 
-export function AuthForm({ mode, googleEnabled, demoEnabled, signupAllowed, error, warning }: Props) {
+export function AuthForm({ mode, googleEnabled, demoEnabled, signupAllowed, error, warning, next = "/projects" }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
@@ -50,14 +52,14 @@ export function AuthForm({ mode, googleEnabled, demoEnabled, signupAllowed, erro
       toast.success(isSignUp ? "Account created. Welcome!" : "Signed in.");
       // Next keeps this form mounted behind the app, so clear it or the next visitor finds the last person's credentials in it
       setForm({ name: "", email: "", password: "" });
-      router.push("/projects");
+      router.push(next);
       router.refresh();
     });
   }
 
   function google() {
     startTransition(async () => {
-      await signIn("google", { redirectTo: "/projects" });
+      await signIn("google", { redirectTo: next });
     });
   }
 

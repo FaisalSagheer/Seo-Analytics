@@ -23,6 +23,19 @@ export const PLANS: Record<PlanKey, PlanInfo> = {
 
 export const PLAN_ORDER: PlanKey[] = ["FREE", "PRO", "AGENCY"];
 
+/** What a plan includes, as short lines for the Billing page and the pricing section. */
+export function planFeatures(key: PlanKey): string[] {
+  const p = PLANS[key];
+  return [
+    p.projects == null ? "Unlimited projects" : `${p.projects} project${p.projects === 1 ? "" : "s"}`,
+    `${p.keywordsPerProject.toLocaleString("en-US")} tracked keywords per project`,
+    "Search Console, GA4, rankings, site audit, backlinks",
+    "Gemini assistant (your own key)",
+    ...(p.merchantCenter ? ["Merchant Center"] : []),
+    ...(p.clientRoles ? ["Client roles that see only chosen projects"] : []),
+  ];
+}
+
 /** The paid-for fields the billing webhook keeps on a workspace. */
 export type BillingState = { plan: PlanKey; lsSubscriptionId: string | null; subscriptionStatus: string | null; endsAt: Date | null };
 

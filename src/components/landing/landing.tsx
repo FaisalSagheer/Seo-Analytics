@@ -6,6 +6,8 @@ import { Icon } from "@/components/landing/icon";
 import { LandingMotion } from "@/components/landing/landing-motion";
 import { solar } from "@/components/landing/solar";
 import { SplitWords } from "@/components/landing/split-words";
+import { PlanCta } from "@/components/landing/plan-cta";
+import { PLAN_ORDER, PLANS, planFeatures } from "@/lib/plans";
 
 /*
  * Image provenance: every screenshot in /public/landing was captured from this app's own demo
@@ -13,6 +15,12 @@ import { SplitWords } from "@/components/landing/split-words";
  */
 
 const serif = Instrument_Serif({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-serif" });
+
+// Monthly prices as shown on the page (e.g. "$29"). Set in env so they match the Lemon Squeezy products.
+const PRICES: Record<"PRO" | "AGENCY", string | undefined> = {
+  PRO: process.env.NEXT_PUBLIC_PRICE_PRO || undefined,
+  AGENCY: process.env.NEXT_PUBLIC_PRICE_AGENCY || undefined,
+};
 
 const SOURCES = [
   { icon: solar("magnifer-linear"), name: "Search Console", text: "Clicks, impressions, queries and average position for every page on your site." },
@@ -111,6 +119,7 @@ export function Landing() {
               ["#how", "How it works"],
               ["#teams", "Teams"],
               ["#gemini", "Gemini"],
+              ["#pricing", "Pricing"],
             ].map(([href, label]) => (
               <li key={href}>
                 <a href={href} className="rounded transition-colors hover:text-[var(--l-ink)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--l-blue)]">
@@ -299,6 +308,51 @@ export function Landing() {
                 changes, then suggests what to change. It runs on the Gemini API key you add to the project, and its answers are suggestions to check before you act.
               </p>
             </div>
+          </div>
+        </section>
+
+        {/* Pricing */}
+        <section id="pricing" className="scroll-mt-20 border-t border-[var(--l-line)] bg-white">
+          <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
+            <SplitWords
+              group="pricing"
+              text="Start free, *upgrade as you grow.*"
+              className="max-w-3xl font-[family-name:var(--font-serif)] text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em]"
+            />
+            <p data-reveal className="mt-6 max-w-2xl text-lg leading-relaxed text-[var(--l-muted)]">
+              Every plan reads Search Console and Google Analytics and includes the Gemini assistant. Upgrade, change or cancel any time; nothing is deleted when you do.
+            </p>
+            <ul className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-[var(--l-line)] bg-[var(--l-line)] md:grid-cols-3">
+              {PLAN_ORDER.map((key) => {
+                const featured = key === "AGENCY";
+                const price = key === "FREE" ? "Free" : PRICES[key];
+                return (
+                  <li key={key} data-reveal className={`flex flex-col p-7 sm:p-8 ${featured ? "bg-[var(--l-ink)] text-white" : "bg-[var(--l-paper)]"}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-lg font-semibold">{PLANS[key].label}</h3>
+                      {featured && <span className="rounded-full bg-[var(--l-orange)] px-2.5 py-0.5 text-xs font-medium">For agencies</span>}
+                    </div>
+                    <p className={`mt-1 text-sm ${featured ? "text-white/60" : "text-[var(--l-muted)]"}`}>{PLANS[key].tagline}</p>
+                    <p className="mt-6 font-[family-name:var(--font-serif)] text-4xl">
+                      {price ?? "See plans"}
+                      {price && key !== "FREE" && <span className={`font-sans text-base ${featured ? "text-white/60" : "text-[var(--l-muted)]"}`}> / month</span>}
+                    </p>
+                    <ul className={`mt-6 flex flex-1 flex-col gap-2.5 text-sm ${featured ? "text-white/80" : ""}`}>
+                      {planFeatures(key).map((f) => (
+                        <li key={f} className="flex gap-2">
+                          <Icon icon={solar("check-circle-linear")} aria-hidden className={`mt-0.5 size-4 shrink-0 ${featured ? "text-[#8fb0ff]" : "text-[var(--l-blue)]"}`} />
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-8">
+                      <PlanCta plan={key.toLowerCase() as "free" | "pro" | "agency"} label={key === "FREE" ? "Start free" : `Choose ${PLANS[key].label}`} variant={featured ? "light" : key === "PRO" ? "solid" : "outline"} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-6 text-sm text-[var(--l-muted)]">Prices in US dollars. Payments, tax and invoices are handled by Lemon Squeezy.</p>
           </div>
         </section>
 
