@@ -18,7 +18,7 @@ async function Invite({ params }: { params: Promise<{ token: string }> }) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>This invitation can&apos;t be used</CardTitle>
+          <CardTitle className="font-serif text-3xl leading-tight font-normal">This invitation can&apos;t be used</CardTitle>
           <CardDescription>It has expired, was already used, or the link is wrong. Ask the admin who invited you for a new link.</CardDescription>
         </CardHeader>
       </Card>
@@ -27,7 +27,7 @@ async function Invite({ params }: { params: Promise<{ token: string }> }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Join the team</CardTitle>
+        <CardTitle className="font-serif text-3xl leading-tight font-normal">Join the team</CardTitle>
         <CardDescription>
           You&apos;ve been invited as <span className="text-foreground font-medium">{invite.role.name}</span>. Set up your account below.
         </CardDescription>

@@ -79,7 +79,7 @@ export function AuthForm({ mode, googleEnabled, demoEnabled, signupAllowed, erro
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{isSignUp ? "Create your account" : "Sign in"}</CardTitle>
+        <CardTitle className="font-serif text-3xl leading-tight font-normal">{isSignUp ? "Create your account" : "Sign in"}</CardTitle>
         <CardDescription>
           {isSignUp ? "Track rankings, search performance and site health." : "Welcome back. Pick up where you left off."}
         </CardDescription>
@@ -91,7 +91,7 @@ export function AuthForm({ mode, googleEnabled, demoEnabled, signupAllowed, erro
           </p>
         )}
         {warning && (
-          <p role="status" className="text-sm text-amber-700 dark:text-amber-400">
+          <p role="status" className="text-sm text-warning">
             {warning}
           </p>
         )}

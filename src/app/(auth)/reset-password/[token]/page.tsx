@@ -18,7 +18,7 @@ async function Reset({ params }: { params: Promise<{ token: string }> }) {
     return (
       <Card>
         <CardHeader>
-          <CardTitle>This link can&apos;t be used</CardTitle>
+          <CardTitle className="font-serif text-3xl leading-tight font-normal">This link can&apos;t be used</CardTitle>
           <CardDescription>It has expired, was already used, or the link is wrong. Ask for a new one.</CardDescription>
         </CardHeader>
         <CardFooter>
@@ -32,7 +32,7 @@ async function Reset({ params }: { params: Promise<{ token: string }> }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Choose a new password</CardTitle>
+        <CardTitle className="font-serif text-3xl leading-tight font-normal">Choose a new password</CardTitle>
         <CardDescription>This replaces your current password.</CardDescription>
       </CardHeader>
       <CardContent>

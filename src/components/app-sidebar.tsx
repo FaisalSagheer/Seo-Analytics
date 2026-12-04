@@ -98,7 +98,7 @@ export function AppSidebar({
           <SidebarMenuItem data-tour="project">
             <DropdownMenu>
               <DropdownMenuTrigger
-                render={<SidebarMenuButton size="lg" className="border" tooltip="Switch project" />}
+                render={<SidebarMenuButton size="lg" className="bg-sidebar-accent rounded-xl border shadow-[0_1px_0_rgb(17_19_24/0.04)]" tooltip="Switch project" />}
               >
                 <FolderIcon />
                 <span className="flex min-w-0 flex-col leading-tight">

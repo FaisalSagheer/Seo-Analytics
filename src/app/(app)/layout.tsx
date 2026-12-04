@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { HeaderContext } from "@/components/dashboard/header-context";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listProjectsFor } from "@/lib/roles";
@@ -32,8 +33,10 @@ async function AppShell({ children }: { children: React.ReactNode }) {
         user={{ name: user.name, email: user.email, image: user.image }}
       />
       <SidebarInset>
-        <header className="bg-background/80 sticky top-0 z-10 flex h-14 items-center gap-2 border-b px-4 backdrop-blur">
+        <header className="bg-background/85 sticky top-0 z-10 flex h-14 items-center gap-3 border-b px-4 backdrop-blur md:px-6">
           <SidebarTrigger />
+          <span aria-hidden className="bg-border h-5 w-px" />
+          <HeaderContext projects={projects.map((p) => ({ id: p.id, name: p.name, domain: p.domain }))} />
           <div className="ml-auto flex items-center gap-1">
             <ThemeToggle />
           </div>

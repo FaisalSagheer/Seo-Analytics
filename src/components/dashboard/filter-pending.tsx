@@ -20,11 +20,8 @@ export function useFilterTransition(): [boolean, TransitionStartFunction] {
 export function PageBodySkeleton() {
   return (
     <div data-skeleton className="flex flex-col gap-6" aria-busy="true" aria-label="Loading">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-20 rounded-xl" />
-        ))}
-      </div>
+      {/* The joined stat strip */}
+      <Skeleton className="h-28 rounded-xl" />
       <Skeleton className="h-72 rounded-xl" />
       <Skeleton className="h-56 rounded-xl" />
     </div>
