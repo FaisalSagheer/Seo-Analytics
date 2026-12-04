@@ -171,6 +171,18 @@ Open a project's **Site audit** page and click **Run audit**. It crawls the doma
 
 **URL inspection.** On **Site audit**, type any page of the site into **URL inspection**, or click **Inspect** on a crawled page. It asks Search Console how Google sees that URL: whether it's on Google and why not, indexing and robots.txt, the last crawl, Google's chosen canonical next to yours (with a warning when they differ), sitemaps, mobile usability, rich results, and a link to the same view in Search Console. It needs the project's Search Console site, accepts only URLs inside that property, and is available to roles with **Site audit → Create**. Google allows about 2,000 inspections per site a day, so each project is limited to 200 an hour, and an answer is reused for 5 minutes.
 
+## End-to-end tests
+
+The Playwright suite in `e2e/` checks the flows that matter most: signing in and up, that one workspace can never see another's projects or people, the Free plan limits (projects, keywords, Merchant Center), the Lemon Squeezy webhook through a subscription's life (signature, upgrade, repeats, cancel, expiry) and the landing page.
+
+It needs its own MariaDB database, whose name must contain `e2e` or `test`. Each run applies the migrations and replaces only the suite's own data (accounts ending in `@e2e.test` and the e2e workspaces), then starts the app on port 3100 with throwaway test settings (see `e2e/env.ts`):
+
+```bash
+E2E_DATABASE_URL="mysql://user:password@127.0.0.1:3306/seo_engine_e2e" npm run test:e2e
+```
+
+Stop any `npm run dev` first: two dev servers can't share the `.next` folder. Traces are off to keep runs fast; add `--trace on` to debug a failure.
+
 ## Deploying on Vercel
 
 Vercel runs `npm run vercel-build` (scripts/vercel-build.mjs). On **production** deploys it applies pending database migrations with `prisma migrate deploy` before building, so the code never runs against an older schema. **Preview** deploys skip migrations, so a branch can't change the live database. If a migration fails, the build stops and the previous deployment stays live; Vercel's build log shows why.

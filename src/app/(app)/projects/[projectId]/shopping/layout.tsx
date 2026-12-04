@@ -4,10 +4,12 @@ import { LockIcon } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { currentPlan } from "@/lib/plan-limits";
-import { getViewerRole } from "@/lib/session";
+import { getViewerRole, requireProject } from "@/lib/session";
 
 /** Merchant Center is part of the Agency plan: on other plans every page here shows how to get it. */
-async function PlanGate({ children }: { children: React.ReactNode }) {
+async function PlanGate({ children, params }: { children: React.ReactNode; params: Promise<{ projectId: string }> }) {
+  // Access first: another workspace's project must answer "not found", not show the upgrade card
+  await requireProject((await params).projectId);
   const [plan, role] = await Promise.all([currentPlan(), getViewerRole()]);
   if (plan.merchantCenter) return children;
   return (
@@ -31,10 +33,10 @@ async function PlanGate({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function ShoppingLayout({ children }: { children: React.ReactNode }) {
+export default function ShoppingLayout({ children, params }: { children: React.ReactNode; params: Promise<{ projectId: string }> }) {
   return (
     <Suspense fallback={null}>
-      <PlanGate>{children}</PlanGate>
+      <PlanGate params={params}>{children}</PlanGate>
     </Suspense>
   );
 }
