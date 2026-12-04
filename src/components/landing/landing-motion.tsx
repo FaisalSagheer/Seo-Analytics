@@ -10,10 +10,36 @@ import Lenis from "lenis";
  * intro, word-by-word headings, the "How it works" image swap and the hero screenshot's pointer tilt.
  * With reduced motion it does nothing, so the page stays in its finished, static state.
  */
+/** How it works: the sticky screenshot shows the step in the middle of the screen. It runs with reduced motion too, as an instant swap. */
+function watchSteps() {
+  const shots = gsap.utils.toArray<HTMLElement>("[data-step-shot]");
+  const steps = gsap.utils.toArray<HTMLElement>("[data-step]");
+  return steps.map((step, i) =>
+    ScrollTrigger.create({
+      trigger: step,
+      start: "top center",
+      end: "bottom center",
+      onToggle: (self) => {
+        if (!self.isActive) return;
+        shots.forEach((s, k) => s.toggleAttribute("data-active", k === i));
+        steps.forEach((s, k) => s.toggleAttribute("data-active", k === i));
+      },
+    }),
+  );
+}
+
 export function LandingMotion() {
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
+    // Tells the CSS that the sticky "How it works" screenshot can swap; without it each step shows its own image
+    document.documentElement.toggleAttribute("data-landing-js", true);
+    const stepTriggers = watchSteps();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return () => {
+        stepTriggers.forEach((t) => t.kill());
+        document.documentElement.removeAttribute("data-landing-js");
+      };
+    }
 
     const lenis = new Lenis({ lerp: 0.1 });
     lenis.on("scroll", ScrollTrigger.update);
@@ -55,20 +81,6 @@ export function LandingMotion() {
         gsap.from(el, { y: 28, opacity: 0, duration: 0.8, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
       });
 
-      // How it works: the sticky screenshot shows the step that's in the middle of the screen
-      const shots = gsap.utils.toArray<HTMLElement>("[data-step-shot]");
-      gsap.utils.toArray<HTMLElement>("[data-step]").forEach((step, i) => {
-        ScrollTrigger.create({
-          trigger: step,
-          start: "top center",
-          end: "bottom center",
-          onToggle: (self) => {
-            if (!self.isActive) return;
-            shots.forEach((s, k) => s.toggleAttribute("data-active", k === i));
-            document.querySelectorAll("[data-step]").forEach((s, k) => s.toggleAttribute("data-active", k === i));
-          },
-        });
-      });
     });
 
     // Pointer tilt on the hero screenshot, only for a mouse or trackpad. It always settles back flat.
@@ -114,6 +126,8 @@ export function LandingMotion() {
     window.addEventListener("load", refresh);
 
     return () => {
+      stepTriggers.forEach((t) => t.kill());
+      document.documentElement.removeAttribute("data-landing-js");
       cleanupTilt();
       window.removeEventListener("load", refresh);
       document.removeEventListener("click", onAnchor);

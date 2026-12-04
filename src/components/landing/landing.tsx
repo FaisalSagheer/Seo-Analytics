@@ -205,22 +205,22 @@ export function Landing() {
               text="From sign-in to your *first report* in three steps."
               className="max-w-3xl font-[family-name:var(--font-serif)] text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em]"
             />
-            <div className="mt-16 grid gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
+            <div className="mt-16 grid gap-12 lg:gap-16 lg:[html[data-landing-js]_&]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
               <ol className="flex flex-col gap-16 lg:gap-0">
                 {STEPS.map((s, i) => (
-                  <li key={s.title} data-step data-active={i === 0 ? "" : undefined} className="group flex flex-col justify-center lg:min-h-[70vh]">
+                  <li key={s.title} data-step data-active={i === 0 ? "" : undefined} className="group flex flex-col justify-center lg:[html[data-landing-js]_&]:min-h-[70vh]">
                     <span className="font-[family-name:var(--font-serif)] text-5xl text-[var(--l-line)] transition-colors duration-500 group-data-[active]:text-[var(--l-orange)]">
                       0{i + 1}
                     </span>
                     <h3 className="mt-3 text-2xl font-semibold">{s.title}</h3>
                     <p className="mt-3 max-w-md text-lg leading-relaxed text-[var(--l-muted)]">{s.text}</p>
-                    <div className="mt-8 lg:hidden">
+                    <div className="mt-8 lg:[html[data-landing-js]_&]:hidden">
                       <Shot src={s.image} alt={s.alt} />
                     </div>
                   </li>
                 ))}
               </ol>
-              <div className="hidden lg:block">
+              <div className="hidden lg:[html[data-landing-js]_&]:block">
                 <div className="sticky top-[calc(50vh-14rem)] aspect-[16/10]">
                   {STEPS.map((s, i) => (
                     <div
