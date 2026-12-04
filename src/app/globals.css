@@ -10,6 +10,9 @@
   --font-sans: var(--font-geist-sans);
   --color-success: var(--success);
   --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-star: var(--star);
+  --font-serif: var(--font-instrument-serif);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -51,92 +54,105 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.52 0.16 255);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: #2a78d6;
-  --chart-2: #eb6834;
-  --chart-3: #1baf7a;
-  --chart-4: #eda100;
+  /* Paper: the landing page's palette. Warm off-white surface, ink text, hairline borders */
+  --background: #f6f4ee;
+  --foreground: #111318;
+  --card: #ffffff;
+  --card-foreground: #111318;
+  --popover: #ffffff;
+  --popover-foreground: #111318;
+  --primary: #2f63d1;
+  --primary-foreground: #ffffff;
+  --secondary: #ece9e1;
+  --secondary-foreground: #111318;
+  --muted: #efece4;
+  --muted-foreground: #5b6070;
+  --accent: #ece9e1;
+  --accent-foreground: #111318;
+  --destructive: #c42f2f;
+  --border: #dcd8cd;
+  --input: #d3cfc3;
+  --ring: #2f63d1;
+  --chart-1: #2f63d1;
+  --chart-2: #e4572e;
+  --chart-3: #1f8a5b;
+  --chart-4: #c98500;
   --chart-5: #6250d6;
-  --success: #006300;
+  --success: #1f7a3a;
   --danger: #c42f2f;
-  --grid: #e1e0d9;
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --warning: #9a5b00;
+  /* Review stars and other "rating" marks */
+  --star: #e0a100;
+  --grid: #e4e0d5;
+  --radius: 0.75rem;
+  --sidebar: #efece4;
+  --sidebar-foreground: #111318;
+  --sidebar-primary: #111318;
+  --sidebar-primary-foreground: #f6f4ee;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #111318;
+  --sidebar-border: #dcd8cd;
+  --sidebar-ring: #2f63d1;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.68 0.14 255);
-  --primary-foreground: oklch(0.16 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: #3987e5;
-  --chart-2: #d95926;
-  --chart-3: #199e70;
-  --chart-4: #c98500;
-  --chart-5: #9085e9;
-  --success: #0ca30c;
-  --danger: #e66767;
-  --grid: #2c2c2a;
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Ink: the landing page's dark band. Near-black surfaces, warm off-white text, pale blue accent */
+  --background: #0f1115;
+  --foreground: #f2efe8;
+  --card: #171a20;
+  --card-foreground: #f2efe8;
+  --popover: #1b1f26;
+  --popover-foreground: #f2efe8;
+  --primary: #8fb0ff;
+  --primary-foreground: #0f1115;
+  --secondary: #232831;
+  --secondary-foreground: #f2efe8;
+  --muted: #20242c;
+  --muted-foreground: #a3a7b3;
+  --accent: #232831;
+  --accent-foreground: #f2efe8;
+  --destructive: #ef7b7b;
+  --border: rgb(255 255 255 / 9%);
+  --input: rgb(255 255 255 / 14%);
+  --ring: #8fb0ff;
+  --chart-1: #8fb0ff;
+  --chart-2: #f08a63;
+  --chart-3: #4cc38a;
+  --chart-4: #e6b13c;
+  --chart-5: #a99cf2;
+  --success: #4cc38a;
+  --danger: #ef7b7b;
+  --warning: #e6b13c;
+  --star: #e6b13c;
+  --grid: #262a32;
+  --sidebar: #0b0d10;
+  --sidebar-foreground: #f2efe8;
+  --sidebar-primary: #f2efe8;
+  --sidebar-primary-foreground: #0b0d10;
+  --sidebar-accent: #1b1f26;
+  --sidebar-accent-foreground: #f2efe8;
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-ring: #8fb0ff;
 }
 
-/* Paper is white: print the light palette even when the screen is in dark mode */
+/* Printing uses the paper palette even when the screen is in dark mode */
 @media print {
   .dark {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.45 0 0);
-    --border: oklch(0.85 0 0);
-    --chart-1: #2a78d6;
-    --grid: #e1e0d9;
+    --background: #ffffff;
+    --foreground: #111318;
+    --card: #ffffff;
+    --card-foreground: #111318;
+    --muted: #efece4;
+    --muted-foreground: #4a4f5d;
+    --border: #cfcabd;
+    --chart-1: #2f63d1;
+    --chart-2: #e4572e;
+    --chart-3: #1f8a5b;
+    --chart-4: #c98500;
+    --chart-5: #6250d6;
+    --success: #1f7a3a;
+    --danger: #c42f2f;
+    --grid: #e4e0d5;
   }
 }
 

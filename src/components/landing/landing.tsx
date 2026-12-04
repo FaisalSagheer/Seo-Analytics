@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Instrument_Serif } from "next/font/google";
 import { AppLogo } from "@/components/app-logo";
 import { Icon } from "@/components/landing/icon";
 import { LandingMotion } from "@/components/landing/landing-motion";
@@ -14,7 +13,6 @@ import { PLAN_ORDER, PLANS, planFeatures } from "@/lib/plans";
  * project (generated sample data) with Playwright, and converted to WebP. No stock or third-party media.
  */
 
-const serif = Instrument_Serif({ weight: "400", style: ["normal", "italic"], subsets: ["latin"], variable: "--font-serif" });
 
 // Monthly prices as shown on the page (e.g. "$29"). Set in env so they match the Lemon Squeezy products.
 const PRICES: Record<"PRO" | "AGENCY", string | undefined> = {
@@ -91,7 +89,7 @@ function Shot({ src, alt, priority = false, className = "" }: { src: string; alt
 export function Landing() {
   return (
     <div
-      className={`${serif.variable} min-h-svh bg-[var(--l-paper)] text-[var(--l-ink)] selection:bg-[var(--l-blue)] selection:text-white`}
+      className={`min-h-svh bg-[var(--l-paper)] text-[var(--l-ink)] selection:bg-[var(--l-blue)] selection:text-white`}
       style={
         {
           "--l-paper": "#f6f4ee",
@@ -151,7 +149,7 @@ export function Landing() {
             as="h1"
             group="hero"
             text="Search, traffic and your store, on *one* page."
-            className="max-w-4xl font-[family-name:var(--font-serif)] text-[clamp(2.9rem,8vw,6.25rem)] leading-[0.95] tracking-[-0.02em]"
+            className="max-w-4xl font-serif text-[clamp(2.9rem,8vw,6.25rem)] leading-[0.95] tracking-[-0.02em]"
           />
           <div className="mt-8 grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
             <p data-hero-fade className="max-w-xl text-lg leading-relaxed text-[var(--l-muted)]">
@@ -193,7 +191,7 @@ export function Landing() {
           <SplitWords
             group="sources"
             text="Three Google tools, read *side by side.*"
-            className="max-w-3xl font-[family-name:var(--font-serif)] text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em]"
+            className="max-w-3xl font-serif text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em]"
           />
           <ul className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-[var(--l-line)] bg-[var(--l-line)] md:grid-cols-3">
             {SOURCES.map((s) => (
@@ -212,13 +210,13 @@ export function Landing() {
             <SplitWords
               group="how"
               text="From sign-in to your *first report* in three steps."
-              className="max-w-3xl font-[family-name:var(--font-serif)] text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em]"
+              className="max-w-3xl font-serif text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em]"
             />
             <div className="mt-16 grid gap-12 lg:gap-16 lg:[html[data-landing-js]_&]:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
               <ol className="flex flex-col gap-16 lg:gap-0">
                 {STEPS.map((s, i) => (
                   <li key={s.title} data-step data-active={i === 0 ? "" : undefined} className="group flex flex-col justify-center lg:[html[data-landing-js]_&]:min-h-[70vh]">
-                    <span className="font-[family-name:var(--font-serif)] text-5xl text-[var(--l-line)] transition-colors duration-500 group-data-[active]:text-[var(--l-orange)]">
+                    <span className="font-serif text-5xl text-[var(--l-line)] transition-colors duration-500 group-data-[active]:text-[var(--l-orange)]">
                       0{i + 1}
                     </span>
                     <h3 className="mt-3 text-2xl font-semibold">{s.title}</h3>
@@ -252,7 +250,7 @@ export function Landing() {
           <SplitWords
             group="tools"
             text="Everything an SEO team *checks each week.*"
-            className="max-w-3xl font-[family-name:var(--font-serif)] text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em]"
+            className="max-w-3xl font-serif text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em]"
           />
           <div className="mt-14 grid gap-12 md:grid-cols-2">
             {TOOLS.map((g) => (
@@ -278,7 +276,7 @@ export function Landing() {
               <SplitWords
                 group="teams"
                 text="One account for *every client.*"
-                className="font-[family-name:var(--font-serif)] text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em] [&_.italic]:text-[#8fb0ff]"
+                className="font-serif text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em] [&_.italic]:text-[#8fb0ff]"
               />
               <p data-reveal className="mt-6 max-w-md text-lg leading-relaxed text-white/70">
                 Each client website is its own project, with its own data and settings. Roles decide, page by page, who can create, edit or delete, and client roles
@@ -301,7 +299,7 @@ export function Landing() {
               <SplitWords
                 group="gemini"
                 text="Ask Gemini about *the page you're on.*"
-                className="max-w-4xl font-[family-name:var(--font-serif)] text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em]"
+                className="max-w-4xl font-serif text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em]"
               />
               <p data-reveal className="mt-6 max-w-2xl text-lg leading-relaxed text-[var(--l-muted)]">
                 A button on every project page asks Gemini for suggestions about that page. Gemini reads the project&apos;s last 28 days of clicks, sessions and ranking
@@ -317,7 +315,7 @@ export function Landing() {
             <SplitWords
               group="pricing"
               text="Start free, *upgrade as you grow.*"
-              className="max-w-3xl font-[family-name:var(--font-serif)] text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em]"
+              className="max-w-3xl font-serif text-[clamp(2.2rem,5vw,4rem)] leading-[1] tracking-[-0.01em]"
             />
             <p data-reveal className="mt-6 max-w-2xl text-lg leading-relaxed text-[var(--l-muted)]">
               Every plan reads Search Console and Google Analytics and includes the Gemini assistant. Upgrade, change or cancel any time; nothing is deleted when you do.
@@ -333,7 +331,7 @@ export function Landing() {
                       {featured && <span className="rounded-full bg-[var(--l-orange)] px-2.5 py-0.5 text-xs font-medium">For agencies</span>}
                     </div>
                     <p className={`mt-1 text-sm ${featured ? "text-white/60" : "text-[var(--l-muted)]"}`}>{PLANS[key].tagline}</p>
-                    <p className="mt-6 font-[family-name:var(--font-serif)] text-4xl">
+                    <p className="mt-6 font-serif text-4xl">
                       {price ?? "See plans"}
                       {price && key !== "FREE" && <span className={`font-sans text-base ${featured ? "text-white/60" : "text-[var(--l-muted)]"}`}> / month</span>}
                     </p>
@@ -362,7 +360,7 @@ export function Landing() {
             <SplitWords
               group="cta"
               text="Bring your Google data under one roof."
-              className="max-w-3xl font-[family-name:var(--font-serif)] text-[clamp(2.2rem,5vw,4.25rem)] leading-[1] tracking-[-0.01em]"
+              className="max-w-3xl font-serif text-[clamp(2.2rem,5vw,4.25rem)] leading-[1] tracking-[-0.01em]"
             />
             <div data-reveal className="mt-10 flex flex-wrap gap-3">
               <Link
