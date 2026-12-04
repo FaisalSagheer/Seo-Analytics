@@ -183,6 +183,8 @@ E2E_DATABASE_URL="mysql://user:password@127.0.0.1:3306/seo_engine_e2e" npm run t
 
 Stop any `npm run dev` first: two dev servers can't share the `.next` folder. Traces are off to keep runs fast; add `--trace on` to debug a failure.
 
+GitHub Actions runs the same suite on every push and pull request to `master` (`.github/workflows/e2e.yml`), against a MariaDB service and a production build. The HTML report is attached to each run, plus screenshots and traces when a test fails.
+
 ## Deploying on Vercel
 
 Vercel runs `npm run vercel-build` (scripts/vercel-build.mjs). On **production** deploys it applies pending database migrations with `prisma migrate deploy` before building, so the code never runs against an older schema. **Preview** deploys skip migrations, so a branch can't change the live database. If a migration fails, the build stops and the previous deployment stays live; Vercel's build log shows why.

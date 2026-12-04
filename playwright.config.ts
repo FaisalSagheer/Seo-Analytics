@@ -18,8 +18,9 @@ export default defineConfig({
   globalSetup: "./e2e/global-setup.ts",
   use: {
     baseURL: BASE_URL,
-    // Traces cost a lot of CPU; turn them on for one run with --trace on when debugging
-    trace: "off",
+    // Traces cost a lot of CPU, so locally they're off (add --trace on to debug). In CI a retried
+    // test records one, so a flaky failure can be inspected from the uploaded artifact
+    trace: process.env.CI ? "on-first-retry" : "off",
     screenshot: "only-on-failure",
   },
   projects: [
@@ -35,7 +36,8 @@ export default defineConfig({
     command: process.env.CI ? `npm run build && npx next start -p ${PORT}` : `npx next dev -p ${PORT}`,
     url: `${BASE_URL}/sign-in`,
     reuseExistingServer: false,
-    timeout: 240_000,
+    // In CI this includes the production build
+    timeout: process.env.CI ? 600_000 : 240_000,
     env: serverEnv(),
   },
 });
