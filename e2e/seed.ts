@@ -12,7 +12,8 @@ import { hashPassword } from "../src/lib/password";
 import { resolveDatabaseConfig } from "../src/lib/database-url";
 import { seedDemoProject } from "../src/lib/demo/seed-project";
 import { PAGE_TOURS } from "../src/lib/tour-pages";
-import { IDS, USERS } from "./env";
+import { encrypt, sha256 } from "../src/lib/crypto";
+import { GEMINI_KEYS, GOOGLE, IDS, USERS } from "./env";
 
 const db = new PrismaClient({ adapter: new PrismaMariaDb(resolveDatabaseConfig()) });
 const toursSeen = Object.keys(PAGE_TOURS).join(",");
@@ -50,6 +51,26 @@ async function clearPreviousRun() {
   ownWorkspaces.delete("ws_default");
   await db.user.deleteMany({ where: { email: { endsWith: "@e2e.test" } } });
   await db.workspace.deleteMany({ where: { id: { in: [...ownWorkspaces] } } });
+  // Cached Google answers (5 minutes) and the assistant's per-project rate limit, keyed like lib/rate-limit.ts
+  await db.providerCache.deleteMany({});
+  const projectIds = Object.values(IDS).filter((id) => !id.startsWith("ws_"));
+  await db.rateLimit.deleteMany({ where: { key: { in: projectIds.map((id) => `assistant:${sha256(id.toLowerCase()).slice(0, 40)}`) } } });
+}
+
+/** A project in the default (Agency) workspace, optionally with Google properties and a Gemini key. */
+async function agencyProject(userId: string, id: string, name: string, extra: { gsc?: boolean; geminiKey?: string } = {}) {
+  await db.project.create({
+    data: {
+      id,
+      workspaceId: "ws_default",
+      userId,
+      name,
+      domain: `${name.toLowerCase().replace(/\s+/g, "-")}.example`,
+      ...(extra.gsc ? { gscSiteUrl: GOOGLE.site, ga4PropertyId: GOOGLE.ga4, merchantId: GOOGLE.merchant } : {}),
+      members: { create: { userId } },
+      ...(extra.geminiKey ? { credentials: { create: { provider: "GEMINI", login: `…${extra.geminiKey.slice(-4)}`, secretEncrypted: encrypt(extra.geminiKey) } } } : {}),
+    },
+  });
 }
 
 async function main() {
@@ -61,6 +82,23 @@ async function main() {
     data: { id: IDS.agencyProject, workspaceId: "ws_default", userId: agencyUser, name: "Agency Site", domain: "agency-site.example", members: { create: { userId: agencyUser } } },
   });
   await seedDemoProject(db, agencyUser, "ws_default");
+
+  // The agency admin has connected Google: tokens are stored encrypted, valid for a year, so no refresh is needed
+  await db.account.create({
+    data: {
+      id: randomUUID(),
+      userId: agencyUser,
+      providerId: "google",
+      accountId: "e2e-google-sub",
+      accessToken: encrypt("e2e-google-access-token"),
+      refreshToken: encrypt("e2e-google-refresh-token"),
+      accessTokenExpiresAt: new Date(Date.now() + 365 * 86_400_000),
+      scope: "openid email profile https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/analytics.readonly https://www.googleapis.com/auth/content",
+    },
+  });
+  await agencyProject(agencyUser, IDS.googleProject, "Google Site", { gsc: true, geminiKey: GEMINI_KEYS.good });
+  await agencyProject(agencyUser, IDS.pickProject, "Pick Site");
+  await agencyProject(agencyUser, IDS.busyProject, "Busy Site", { geminiKey: GEMINI_KEYS.busy });
 
   // Free: one project with 25 keywords, so both limits are already reached
   const freeAdmin = await freeWorkspace(IDS.freeWorkspace, "Free Co");

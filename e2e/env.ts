@@ -1,3 +1,5 @@
+import path from "node:path";
+
 /**
  * Settings for the server the e2e suite starts. Everything here is a throwaway test value:
  * the suite runs against its own database, with its own secrets, never a real one.
@@ -14,6 +16,17 @@ export function e2eDatabaseUrl() {
 }
 
 export const WEBHOOK_SECRET = "e2e-webhook-secret";
+
+/** Every request the Google/Gemini mock answers is appended here (see e2e/mocks/google-gemini.mjs). */
+export const MOCK_LOG = path.resolve("e2e/.mock-log.jsonl");
+const MOCK_MODULE = path.resolve("e2e/mocks/google-gemini.mjs");
+
+/** Gemini keys the mock understands: GOOD answers, BUSY returns 429, anything else is refused. */
+export const GEMINI_KEYS = {
+  good: "AIzaE2E-GOOD-0000000000000000000001",
+  busy: "AIzaE2E-BUSY-0000000000000000000002",
+  bad: "AIzaE2E-NOPE-0000000000000000000003",
+} as const;
 export const VARIANT_PRO = "9001";
 export const VARIANT_AGENCY = "9002";
 
@@ -33,6 +46,11 @@ export function serverEnv(): Record<string, string> {
     // Read the caller's address from X-Forwarded-For, so tests that create accounts can each use their
     // own and the sign-up rate limit (10 an hour per address) never trips across runs
     TRUSTED_PROXY_HOPS: "1",
+    // Google and Gemini are answered by the test-only mock loaded into the server
+    NODE_OPTIONS: `--import ${MOCK_MODULE}`,
+    E2E_MOCK_LOG: MOCK_LOG,
+    GOOGLE_CLIENT_ID: "e2e-google-client-id",
+    GOOGLE_CLIENT_SECRET: "e2e-google-client-secret",
   };
 }
 
@@ -48,4 +66,13 @@ export const IDS = {
   billingWorkspace: "ws_e2e_billing",
   agencyProject: "e2e_agency_project",
   freeProject: "e2e_free_project",
+  /** Search Console, GA4 and Merchant Center chosen, and a working Gemini key */
+  googleProject: "e2e_google_project",
+  /** Google connected, nothing chosen, no Gemini key */
+  pickProject: "e2e_pick_project",
+  /** A Gemini key the mock answers with "busy" */
+  busyProject: "e2e_busy_project",
 } as const;
+
+/** What the mock serves, for the tests to look for */
+export const GOOGLE = { site: "sc-domain:google-site.example", ga4: "424242", ga4Name: "Google Site GA4", merchant: "555000", store: "E2E Store" } as const;

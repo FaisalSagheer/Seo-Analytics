@@ -181,6 +181,8 @@ It needs its own MariaDB database, whose name must contain `e2e` or `test`. Each
 E2E_DATABASE_URL="mysql://user:password@127.0.0.1:3306/seo_engine_e2e" npm run test:e2e
 ```
 
+Google (Search Console, GA4, Merchant Center) and Gemini are mocked inside the test server: `e2e/mocks/google-gemini.mjs` is preloaded with `NODE_OPTIONS=--import` and answers every `*.googleapis.com` request, so nothing real is contacted and no Google account or Gemini key is needed. Gemini keys starting `AIzaE2E-GOOD` work, `AIzaE2E-BUSY` get a "busy" reply, and anything else is rejected. Each mocked request is logged to `e2e/.mock-log.jsonl` (`E2E_MOCK_LOG`), which the tests read to check what was sent.
+
 Stop any `npm run dev` first: two dev servers can't share the `.next` folder. Traces are off to keep runs fast; add `--trace on` to debug a failure.
 
 GitHub Actions runs the same suite on every push and pull request to `master` (`.github/workflows/e2e.yml`), against a MariaDB service and a production build. The HTML report is attached to each run, plus screenshots and traces when a test fails.

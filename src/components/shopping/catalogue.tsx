@@ -652,7 +652,7 @@ function ProductPanel({
                 </p>
               )}
               <fieldset
-                disabled={!canEdit || pending}
+                disabled={!canEdit || pending || loading}
                 className="flex flex-col gap-3"
               >
                 <ProductFields value={form} onChange={setForm} />
