@@ -71,11 +71,13 @@ export function AssistantSphere() {
             )}
             <p className="text-muted-foreground flex items-start gap-2 text-xs">
               <AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0" />
-              Needs a Gemini key on{" "}
-              <Link href={`/projects/${projectId}/settings`} className="underline underline-offset-4">
-                Project settings
-              </Link>
-              . Each request uses your Gemini quota.
+              <span>
+                Needs a Gemini key on{" "}
+                <Link href={`/projects/${projectId}/settings`} className="underline underline-offset-4">
+                  Project settings
+                </Link>
+                . Each request uses your Gemini quota.
+              </span>
             </p>
           </div>
         </SheetContent>
